@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Development Index Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>HDI Predictor</h1>
+            <p>A Comprehensive Measure of Well-Being</p>
+        </header>
+
+        <main>
+            <div class="glass-card form-container">
+                <h2>Enter Indicators</h2>
+                <form action="/predict" method="POST">
+                    <div class="input-group">
+                        <label for="life_expectancy">Life Expectancy (Years)</label>
+                        <input type="number" step="0.1" id="life_expectancy" name="life_expectancy" required 
+                               placeholder="e.g. 72.5" value="{{ form_data.life_expectancy if form_data else '' }}">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="mean_years_schooling">Mean Years of Schooling</label>
+                        <input type="number" step="0.1" id="mean_years_schooling" name="mean_years_schooling" required 
+                               placeholder="e.g. 10.5" value="{{ form_data.mean_years_schooling if form_data else '' }}">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="expected_years_schooling">Expected Years of Schooling</label>
+                        <input type="number" step="0.1" id="expected_years_schooling" name="expected_years_schooling" required 
+                               placeholder="e.g. 14.2" value="{{ form_data.expected_years_schooling if form_data else '' }}">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="gni_per_capita">GNI Per Capita (Rupees ₹)</label>
+                        <input type="number" step="1" id="gni_per_capita" name="gni_per_capita" required 
+                               placeholder="e.g. 15000" value="{{ form_data.gni_per_capita if form_data else '' }}">
+                    </div>
+
+                    <button type="submit" class="primary-btn">Predict HDI Tier</button>
+                </form>
+
+                {% if error %}
+                <div class="error-message">
+                    {{ error }}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if prediction %}
+            <div class="glass-card result-container fade-in">
+                <h3>Predicted Development Tier</h3>
+                <div class="prediction-badge {{ prediction | lower | replace(' ', '-') }}">
+                    {{ prediction }} (Score: {{ hdi_score }})
+                </div>
+                <p class="description">
+                    {% if prediction == 'Very High' %}
+                    Classifies the country among the most developed nations. Shows strong performance across multiple development dimensions.
+                    {% elif prediction == 'High' %}
+                    Indicates robust development with good healthcare, education, and standard of living.
+                    {% elif prediction == 'Medium' %}
+                    Provides insights into areas where improvements in healthcare, education, or income could significantly enhance outcomes.
+                    {% else %}
+                    Highlights the country's developmental challenges. Suggests prioritizing investments and policy interventions.
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+        </main>
+
+        <section class="glass-card fade-in" style="margin-top: 2rem;">
+            <h2>Dataset Download & Understanding</h2>
+            <p style="margin-bottom: 1.5rem; color: #cbd5e1;">Explore the dataset used to train the HDI model and visualize the relationships between the different indicators.</p>
+            
+            <a href="/download" class="primary-btn" style="display: inline-block; text-decoration: none; text-align: center; margin-bottom: 2rem; width: auto; padding: 0.75rem 1.5rem;">Download HDI Dataset (CSV)</a>
+
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+                <div>
+                    <h3>1. Distribution of HDI Tiers</h3>
+                    <img src="{{ url_for('static', filename='plots/hdi_distribution.png') }}" alt="HDI Distribution" style="width: 100%; max-width: 600px; border-radius: 8px;">
+                </div>
+                <div>
+                    <h3>2. Feature Relationships</h3>
+                    <img src="{{ url_for('static', filename='plots/feature_relationships.png') }}" alt="Feature Relationships" style="width: 100%; border-radius: 8px;">
+                </div>
+                <div>
+                    <h3>3. Correlation Heatmap</h3>
+                    <img src="{{ url_for('static', filename='plots/correlation_heatmap.png') }}" alt="Correlation Heatmap" style="width: 100%; max-width: 600px; border-radius: 8px;">
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
